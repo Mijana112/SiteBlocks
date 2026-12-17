@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api from './api';
 import Navigacija from './components/Navigacija';
+import Sajt from './views/Sajt';
 import Prijava from './views/Prijava';
 
 function App() {
@@ -35,6 +36,7 @@ function App() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
           <Route path="/" element={<p className="text-slate-500">Sajt još nema stranica.</p>} />
+          <Route path="/stranica/:id" element={<Sajt />} />
           <Route path="/prijava" element={<Prijava prijavi={prijavi} />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
