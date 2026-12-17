@@ -4,6 +4,7 @@ const baza = require('./config/baza');
 
 const authRoutes = require('./routes/auth-routes');
 const straniceRoutes = require('./routes/stranice-routes');
+const postoviRoutes = require('./routes/postovi-routes');
 
 const app = express();
 const PORT = process.env.PORT || 8000;
@@ -19,6 +20,7 @@ app.use((req, res, next) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/stranice', straniceRoutes);
+app.use('/api/postovi', postoviRoutes);
 
 // adresa koja ne postoji
 app.use((req, res) => {
