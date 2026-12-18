@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link, NavLink } from 'react-router-dom';
 import Dugme from './Dugme';
 
 const naziviUloga = {
@@ -7,8 +7,13 @@ const naziviUloga = {
   korisnik: 'Korisnik'
 };
 
-// Zaglavlje aplikacije.
-function Navigacija({ korisnik, odjavi }) {
+// Veza ka stranici koja je trenutno otvorena je istaknuta bojom.
+function klaseVeze({ isActive }) {
+  return isActive ? 'font-semibold text-indigo-600' : 'text-slate-600 hover:text-slate-900';
+}
+
+// Zaglavlje aplikacije. Stavke menija dolaze iz baze, a uređuje ih administrator.
+function Navigacija({ korisnik, meni, odjavi }) {
   return (
     <header className="border-b border-slate-200 bg-white">
       <nav className="mx-auto flex max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
@@ -17,7 +22,16 @@ function Navigacija({ korisnik, odjavi }) {
         </Link>
 
         <div className="flex flex-1 flex-wrap gap-x-5 gap-y-1">
-          {/* mesto za meni sajta */}
+          {meni.map((stavka) => (
+            <NavLink
+              key={stavka.id}
+              to={'/stranica/' + stavka.stranicaId}
+              end
+              className={klaseVeze}
+            >
+              {stavka.naziv}
+            </NavLink>
+          ))}
         </div>
 
         {korisnik ? (

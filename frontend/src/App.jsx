@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api from './api';
 import Navigacija from './components/Navigacija';
@@ -8,7 +8,22 @@ import Prijava from './views/Prijava';
 function App() {
   // prijavljeni korisnik se čuva u pregledaču, da prijava ostane i posle osvežavanja stranice
   const [korisnik, setKorisnik] = useState(() => JSON.parse(localStorage.getItem('korisnik')));
+  const [meni, setMeni] = useState([]);
   const navigate = useNavigate();
+
+  // Meni sajta se čita iz baze. Administracija poziva ovu funkciju posle svake izmene.
+  async function ucitajMeni() {
+    try {
+      const odgovor = await api.get('/meni');
+      setMeni(odgovor.data);
+    } catch (err) {
+      setMeni([]);
+    }
+  }
+
+  useEffect(() => {
+    ucitajMeni();
+  }, []);
 
   function prijavi(podaci) {
     localStorage.setItem('token', podaci.token);
@@ -31,7 +46,7 @@ function App() {
 
   return (
     <>
-      <Navigacija korisnik={korisnik} odjavi={odjavi} />
+      <Navigacija korisnik={korisnik} meni={meni} odjavi={odjavi} />
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
