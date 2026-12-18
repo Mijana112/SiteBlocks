@@ -5,7 +5,7 @@ const { jeTekst } = require('../utils/provere');
 async function ceoMeni(req, res) {
   const stavke = await StavkaMenija.findAll({
     attributes: ['id', 'naziv', 'redosled', 'stranicaId'],
-    include: [{ model: Stranica, as: 'stranica', attributes: ['id', 'naslov'] }],
+    include: [{ model: Stranica, as: 'stranica', attributes: ['id', 'naslov', 'pocetna'] }],
     order: [['redosled', 'ASC']]
   });
 

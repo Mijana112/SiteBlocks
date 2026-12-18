@@ -7,6 +7,7 @@ const samoAdmin = [potrebnaPrijava, potrebnaUloga('admin')];
 
 // stranice sajta mogu da gledaju svi
 router.get('/', stranice.sveStranice);
+router.get('/pocetna', stranice.pocetnaStranica);
 router.get('/:id', stranice.jednaStranica);
 
 // stranice pravi, menja i briše samo administrator

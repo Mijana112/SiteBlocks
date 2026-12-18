@@ -38,6 +38,17 @@ async function sveStranice(req, res) {
   res.json(stranice);
 }
 
+// Početna stranica se otvara kada posetilac dođe na sajt.
+async function pocetnaStranica(req, res) {
+  const pocetna = await Stranica.findOne({ where: { pocetna: true } });
+  if (!pocetna) {
+    return res.status(404).json({ greska: 'Početna stranica još nije izabrana' });
+  }
+
+  const stranica = await Stranica.findByPk(pocetna.id, SA_SADRZAJEM);
+  res.json(stranica);
+}
+
 async function jednaStranica(req, res) {
   const stranica = await Stranica.findByPk(req.params.id, SA_SADRZAJEM);
   if (!stranica) {
@@ -65,11 +76,17 @@ async function izmeniStranicu(req, res) {
     return res.status(404).json({ greska: 'Stranica ne postoji' });
   }
 
-  const { naslov, sablon } = req.body;
+  const { naslov, sablon, pocetna } = req.body;
 
   const greska = proveriStranicu(naslov, sablon);
   if (greska) {
     return res.status(400).json({ greska });
+  }
+
+  // sajt ima jednu početnu stranicu, pa se prethodnoj ta oznaka skida
+  if (pocetna === true && !stranica.pocetna) {
+    await Stranica.update({ pocetna: false }, { where: { pocetna: true } });
+    stranica.pocetna = true;
   }
 
   stranica.naslov = naslov.trim();
@@ -85,6 +102,10 @@ async function obrisiStranicu(req, res) {
     return res.status(404).json({ greska: 'Stranica ne postoji' });
   }
 
+  if (stranica.pocetna) {
+    return res.status(400).json({ greska: 'Početna stranica ne može da se obriše' });
+  }
+
   // baza zajedno sa stranicom briše njene blokove, postove i stavke menija
   await stranica.destroy();
   res.json({ poruka: 'Stranica je obrisana' });
@@ -92,6 +113,7 @@ async function obrisiStranicu(req, res) {
 
 module.exports = {
   sveStranice,
+  pocetnaStranica,
   jednaStranica,
   dodajStranicu,
   izmeniStranicu,
