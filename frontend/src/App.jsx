@@ -36,7 +36,7 @@ function App() {
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
           <Route path="/" element={<p className="text-slate-500">Sajt još nema stranica.</p>} />
-          <Route path="/stranica/:id" element={<Sajt />} />
+          <Route path="/stranica/:id" element={<Sajt korisnik={korisnik} />} />
           <Route path="/prijava" element={<Prijava prijavi={prijavi} />} />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

@@ -2,7 +2,8 @@ import { sabloni } from '../sabloni';
 import Blok from './Blok';
 
 // Stranica sajta prikazana po svom šablonu.
-function PrikazStranice({ stranica }) {
+// Ono što se napiše između oznaka komponente (children) prikazuje se na mestu za objave.
+function PrikazStranice({ stranica, children }) {
   const izgled = sabloni[stranica.sablon];
 
   return (
@@ -19,6 +20,8 @@ function PrikazStranice({ stranica }) {
             <Blok key={blok.id} blok={blok} izgled={izgled} />
           ))}
         </section>
+
+        <aside className={izgled.objave}>{children}</aside>
       </div>
     </article>
   );

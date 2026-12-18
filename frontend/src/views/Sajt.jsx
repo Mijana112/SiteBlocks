@@ -2,9 +2,10 @@ import { useState, useEffect } from 'react';
 import { useParams } from 'react-router-dom';
 import api, { porukaGreske } from '../api';
 import PrikazStranice from '../components/PrikazStranice';
+import Postovi from '../components/Postovi';
 
 // Javni deo aplikacije: prikazuje jednu stranicu sajta po njenom šablonu.
-function Sajt() {
+function Sajt({ korisnik }) {
   const { id } = useParams();
   const [stranica, setStranica] = useState(null);
   const [greska, setGreska] = useState('');
@@ -33,7 +34,16 @@ function Sajt() {
     return <p className="text-center text-slate-500">Učitavanje...</p>;
   }
 
-  return <PrikazStranice stranica={stranica} />;
+  return (
+    <PrikazStranice stranica={stranica}>
+      <Postovi
+        key={stranica.id}
+        stranica={stranica}
+        korisnik={korisnik}
+        posleIzmene={ucitajStranicu}
+      />
+    </PrikazStranice>
+  );
 }
 
 export default Sajt;
