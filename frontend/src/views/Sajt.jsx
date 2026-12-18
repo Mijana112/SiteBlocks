@@ -5,6 +5,7 @@ import PrikazStranice from '../components/PrikazStranice';
 import Postovi from '../components/Postovi';
 
 // Javni deo aplikacije: prikazuje jednu stranicu sajta po njenom šablonu.
+// Na adresi / je početna stranica, a na adresi /stranica/:id stranica sa tim brojem.
 function Sajt({ korisnik }) {
   const { id } = useParams();
   const [stranica, setStranica] = useState(null);
@@ -12,7 +13,7 @@ function Sajt({ korisnik }) {
 
   async function ucitajStranicu() {
     try {
-      const odgovor = await api.get('/stranice/' + id);
+      const odgovor = await api.get(id ? '/stranice/' + id : '/stranice/pocetna');
       setStranica(odgovor.data);
       setGreska('');
     } catch (err) {

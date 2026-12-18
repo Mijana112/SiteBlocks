@@ -25,13 +25,19 @@ function Navigacija({ korisnik, meni, odjavi }) {
           {meni.map((stavka) => (
             <NavLink
               key={stavka.id}
-              to={'/stranica/' + stavka.stranicaId}
+              to={stavka.stranica.pocetna ? '/' : '/stranica/' + stavka.stranicaId}
               end
               className={klaseVeze}
             >
               {stavka.naziv}
             </NavLink>
           ))}
+
+          {korisnik && korisnik.uloga === 'admin' && (
+            <NavLink to="/admin" className={klaseVeze}>
+              Administracija
+            </NavLink>
+          )}
         </div>
 
         {korisnik ? (

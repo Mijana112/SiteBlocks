@@ -2,8 +2,10 @@ import { useState, useEffect } from 'react';
 import { Routes, Route, Navigate, useNavigate } from 'react-router-dom';
 import api from './api';
 import Navigacija from './components/Navigacija';
+import SamoAdmin from './components/SamoAdmin';
 import Sajt from './views/Sajt';
 import Prijava from './views/Prijava';
+import Administracija from './views/Administracija';
 
 function App() {
   // prijavljeni korisnik se čuva u pregledaču, da prijava ostane i posle osvežavanja stranice
@@ -29,7 +31,8 @@ function App() {
     localStorage.setItem('token', podaci.token);
     localStorage.setItem('korisnik', JSON.stringify(podaci.korisnik));
     setKorisnik(podaci.korisnik);
-    navigate('/');
+    // administrator posle prijave ide u administraciju, a ostali na sajt
+    navigate(podaci.korisnik.uloga === 'admin' ? '/admin' : '/');
   }
 
   async function odjavi() {
@@ -50,9 +53,17 @@ function App() {
 
       <main className="mx-auto max-w-6xl px-4 py-8">
         <Routes>
-          <Route path="/" element={<p className="text-slate-500">Sajt još nema stranica.</p>} />
+          <Route path="/" element={<Sajt korisnik={korisnik} />} />
           <Route path="/stranica/:id" element={<Sajt korisnik={korisnik} />} />
           <Route path="/prijava" element={<Prijava prijavi={prijavi} />} />
+          <Route
+            path="/admin"
+            element={
+              <SamoAdmin korisnik={korisnik}>
+                <Administracija ucitajMeni={ucitajMeni} />
+              </SamoAdmin>
+            }
+          />
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>
       </main>
