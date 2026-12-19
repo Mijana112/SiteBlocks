@@ -22,8 +22,8 @@ async function sacuvajBlokove(req, res) {
       return res.status(400).json({ greska: 'Tip bloka mora biti naslov, tekst ili slika' });
     }
 
-    if (!jeTekst(blok.sadrzaj, 255)) {
-      return res.status(400).json({ greska: 'Svaki blok mora imati sadržaj do 255 znakova' });
+    if (!jeTekst(blok.sadrzaj, 5000)) {
+      return res.status(400).json({ greska: 'Svaki blok mora imati sadržaj do 5000 znakova' });
     }
   }
 
