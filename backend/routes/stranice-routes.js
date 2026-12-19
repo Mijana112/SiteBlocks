@@ -1,5 +1,6 @@
 const express = require('express');
 const stranice = require('../controllers/stranice-controller');
+const blokovi = require('../controllers/blokovi-controller');
 const { potrebnaPrijava, potrebnaUloga } = require('../middleware/prijava');
 
 const router = express.Router();
@@ -14,5 +15,8 @@ router.get('/:id', stranice.jednaStranica);
 router.post('/', samoAdmin, stranice.dodajStranicu);
 router.put('/:id', samoAdmin, stranice.izmeniStranicu);
 router.delete('/:id', samoAdmin, stranice.obrisiStranicu);
+
+// uređivač čuva sve blokove jedne stranice
+router.put('/:id/blokovi', samoAdmin, blokovi.sacuvajBlokove);
 
 module.exports = router;
