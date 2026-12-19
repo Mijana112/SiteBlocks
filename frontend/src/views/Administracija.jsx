@@ -5,11 +5,13 @@ import { sabloni, opcijeSablona } from '../sabloni';
 import Polje from '../components/Polje';
 import Dugme from '../components/Dugme';
 
-// Stranica administratora: stranice sajta i izbor početne stranice.
-function Administracija({ ucitajMeni }) {
+// Stranica administratora: stranice sajta, izbor početne stranice i meni.
+function Administracija({ meni, ucitajMeni }) {
   const [stranice, setStranice] = useState([]);
   const [naslov, setNaslov] = useState('');
   const [sablon, setSablon] = useState('klasican');
+  const [nazivStavke, setNazivStavke] = useState('');
+  const [stranicaStavke, setStranicaStavke] = useState('');
   const [poruka, setPoruka] = useState('');
   const [greska, setGreska] = useState('');
 
@@ -28,6 +30,7 @@ function Administracija({ ucitajMeni }) {
 
   // Šalje izmenu serveru, pa ponovo učitava stranice i meni i prikazuje poruku.
   // Meni se učitava svaki put, jer se brisanjem stranice brišu i njene stavke menija.
+  // Vraća true ako je izmena uspela.
   async function izvrsi(izmena, tekstPoruke) {
     setPoruka('');
     setGreska('');
@@ -37,8 +40,10 @@ function Administracija({ ucitajMeni }) {
       await ucitajStranice();
       await ucitajMeni();
       setPoruka(tekstPoruke);
+      return true;
     } catch (err) {
       setGreska(porukaGreske(err));
+      return false;
     }
   }
 
@@ -69,6 +74,34 @@ function Administracija({ ucitajMeni }) {
 
     izvrsi(() => api.delete('/stranice/' + stranica.id), 'Stranica je obrisana.');
   }
+
+  async function dodajStavku(e) {
+    e.preventDefault();
+
+    if (!nazivStavke.trim() || !stranicaStavke) {
+      setPoruka('');
+      setGreska('Unesite naziv stavke i izaberite stranicu na koju vodi');
+      return;
+    }
+
+    const podaci = { naziv: nazivStavke, stranicaId: Number(stranicaStavke) };
+    const uspelo = await izvrsi(() => api.post('/meni', podaci), 'Stavka je dodata u meni.');
+
+    if (uspelo) {
+      setNazivStavke('');
+      setStranicaStavke('');
+    }
+  }
+
+  function obrisiStavku(stavka) {
+    izvrsi(() => api.delete('/meni/' + stavka.id), 'Stavka je uklonjena iz menija.');
+  }
+
+  const opcijeStranica = stranice.map((stranica) => ({
+    vrednost: stranica.id,
+    naziv: stranica.naslov
+  }));
+  opcijeStranica.unshift({ vrednost: '', naziv: 'Izaberite stranicu' });
 
   return (
     <div>
@@ -137,6 +170,42 @@ function Administracija({ ucitajMeni }) {
               ))}
             </tbody>
           </table>
+        </section>
+
+        <section className="rounded-lg border border-slate-200 bg-white p-5 lg:col-span-2">
+          <h2 className="mb-3 text-lg font-semibold">Meni sajta</h2>
+
+          <form onSubmit={dodajStavku} className="mb-5 flex flex-col gap-3">
+            <Polje naziv="Naziv stavke" vrednost={nazivStavke} promena={setNazivStavke} />
+            <Polje
+              naziv="Vodi na stranicu"
+              vrednost={stranicaStavke}
+              promena={setStranicaStavke}
+              opcije={opcijeStranica}
+            />
+            <div>
+              <Dugme tekst="Dodaj u meni" tip="submit" />
+            </div>
+          </form>
+
+          {meni.length === 0 && <p className="text-slate-500">Meni je prazan.</p>}
+
+          <ol>
+            {meni.map((stavka, indeks) => (
+              <li
+                key={stavka.id}
+                className="flex items-center justify-between gap-3 border-t border-slate-100 py-2"
+              >
+                <span>
+                  {indeks + 1}. <strong>{stavka.naziv}</strong>
+                  <span className="block text-sm text-slate-500">
+                    stranica: {stavka.stranica.naslov}
+                  </span>
+                </span>
+                <Dugme tekst="Ukloni" vrsta="opasno" malo klik={() => obrisiStavku(stavka)} />
+              </li>
+            ))}
+          </ol>
         </section>
       </div>
     </div>

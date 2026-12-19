@@ -60,7 +60,7 @@ function App() {
             path="/admin"
             element={
               <SamoAdmin korisnik={korisnik}>
-                <Administracija ucitajMeni={ucitajMeni} />
+                <Administracija meni={meni} ucitajMeni={ucitajMeni} />
               </SamoAdmin>
             }
           />
