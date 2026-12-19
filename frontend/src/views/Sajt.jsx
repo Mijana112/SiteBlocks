@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Link } from 'react-router-dom';
 import api, { porukaGreske } from '../api';
 import PrikazStranice from '../components/PrikazStranice';
 import Postovi from '../components/Postovi';
@@ -36,14 +36,24 @@ function Sajt({ korisnik }) {
   }
 
   return (
-    <PrikazStranice stranica={stranica}>
-      <Postovi
-        key={stranica.id}
-        stranica={stranica}
-        korisnik={korisnik}
-        posleIzmene={ucitajStranicu}
-      />
-    </PrikazStranice>
+    <div>
+      {korisnik && korisnik.uloga === 'admin' && (
+        <p className="mx-auto mb-3 max-w-6xl text-right text-sm">
+          <Link to={'/admin/stranice/' + stranica.id} className="text-indigo-600 hover:underline">
+            Uredi ovu stranicu
+          </Link>
+        </p>
+      )}
+
+      <PrikazStranice stranica={stranica}>
+        <Postovi
+          key={stranica.id}
+          stranica={stranica}
+          korisnik={korisnik}
+          posleIzmene={ucitajStranicu}
+        />
+      </PrikazStranice>
+    </div>
   );
 }
 

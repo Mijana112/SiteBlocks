@@ -1,7 +1,7 @@
 import { sabloni } from '../sabloni';
 import Blok from './Blok';
 
-// Stranica sajta prikazana po svom šablonu.
+// Stranica sajta prikazana po svom šablonu. Koristi se na sajtu i kao pregled u uređivaču.
 // Ono što se napiše između oznaka komponente (children) prikazuje se na mestu za objave.
 function PrikazStranice({ stranica, children }) {
   const izgled = sabloni[stranica.sablon];

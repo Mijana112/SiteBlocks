@@ -6,6 +6,7 @@ import SamoAdmin from './components/SamoAdmin';
 import Sajt from './views/Sajt';
 import Prijava from './views/Prijava';
 import Administracija from './views/Administracija';
+import Uredjivac from './views/Uredjivac';
 
 function App() {
   // prijavljeni korisnik se čuva u pregledaču, da prijava ostane i posle osvežavanja stranice
@@ -61,6 +62,14 @@ function App() {
             element={
               <SamoAdmin korisnik={korisnik}>
                 <Administracija meni={meni} ucitajMeni={ucitajMeni} />
+              </SamoAdmin>
+            }
+          />
+          <Route
+            path="/admin/stranice/:id"
+            element={
+              <SamoAdmin korisnik={korisnik}>
+                <Uredjivac />
               </SamoAdmin>
             }
           />

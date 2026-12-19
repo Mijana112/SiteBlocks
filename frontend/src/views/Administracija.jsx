@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import api, { porukaGreske } from '../api';
 import { sabloni, opcijeSablona } from '../sabloni';
 import Polje from '../components/Polje';
@@ -14,6 +14,7 @@ function Administracija({ meni, ucitajMeni }) {
   const [stranicaStavke, setStranicaStavke] = useState('');
   const [poruka, setPoruka] = useState('');
   const [greska, setGreska] = useState('');
+  const navigate = useNavigate();
 
   async function ucitajStranice() {
     try {
@@ -57,8 +58,13 @@ function Administracija({ meni, ucitajMeni }) {
       return;
     }
 
-    await izvrsi(() => api.post('/stranice', { naslov, sablon }), 'Stranica je napravljena.');
-    setNaslov('');
+    try {
+      const odgovor = await api.post('/stranice', { naslov, sablon });
+      // nova stranica se odmah otvara u uređivaču, da joj se doda sadržaj
+      navigate('/admin/stranice/' + odgovor.data.id);
+    } catch (err) {
+      setGreska(porukaGreske(err));
+    }
   }
 
   function postaviPocetnu(stranica) {
@@ -148,6 +154,11 @@ function Administracija({ meni, ucitajMeni }) {
                   <td className="py-3 pr-3">{sabloni[stranica.sablon].naziv}</td>
                   <td className="py-3">
                     <div className="flex flex-wrap justify-end gap-2">
+                      <Dugme
+                        tekst="Uredi"
+                        malo
+                        klik={() => navigate('/admin/stranice/' + stranica.id)}
+                      />
                       {!stranica.pocetna && (
                         <Dugme
                           tekst="Postavi za početnu"
