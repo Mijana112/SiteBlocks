@@ -6,21 +6,25 @@ import PrikazStranice from '../components/PrikazStranice';
 import Polje from '../components/Polje';
 import Dugme from '../components/Dugme';
 
-// Nazivi blokova i polja u koja se upisuje njihov sadržaj.
+// Vrste blokova koje administrator može da prevuče na stranicu.
 const vrsteBlokova = {
   naslov: { naziv: 'Naslov', polje: 'Tekst naslova' },
   tekst: { naziv: 'Tekst', polje: 'Tekst pasusa' },
   slika: { naziv: 'Slika', polje: 'Adresa slike', primer: 'https://...' }
 };
 
-// Uređivač jedne stranice: menjaju se naslov, šablon i sadržaj blokova.
-// Sa desne strane se odmah vidi kako stranica izgleda u izabranom šablonu.
+// Uređivač jedne stranice: blokovi se prevlače iz ponude na stranicu, a prevlačenjem
+// im se menja i redosled. Sa desne strane se odmah vidi kako stranica izgleda u šablonu.
 function Uredjivac() {
   const { id } = useParams();
   const [naslov, setNaslov] = useState('');
   const [sablon, setSablon] = useState('klasican');
   const [blokovi, setBlokovi] = useState([]);
   const [ucitano, setUcitano] = useState(false);
+  // šta se trenutno prevlači: { tip } je novi blok iz ponude, a { indeks } blok sa stranice
+  const [prevuceni, setPrevuceni] = useState(null);
+  // mesto na koje bi blok bio spušten, da se na njemu prikaže linija
+  const [mesto, setMesto] = useState(null);
   const [poruka, setPoruka] = useState('');
   const [greska, setGreska] = useState('');
 
@@ -39,6 +43,50 @@ function Uredjivac() {
 
     ucitajStranicu();
   }, [id]);
+
+  function pocniPrevlacenje(e, sta) {
+    // šta se prevlači pamti se u stanju komponente, a ovde se postavlja samo oznaka,
+    // jer neki pregledači bez nje ne započinju prevlačenje
+    e.dataTransfer.setData('application/json', '{}');
+    setPrevuceni(sta);
+  }
+
+  // Pregledač dozvoljava spuštanje samo tamo gde se u ovom događaju pozove preventDefault.
+  function iznad(e, novoMesto) {
+    e.preventDefault();
+    e.stopPropagation();
+    setMesto(novoMesto);
+  }
+
+  function spusti(e, novoMesto) {
+    e.preventDefault();
+    e.stopPropagation();
+
+    if (!prevuceni) {
+      return;
+    }
+
+    const novi = [...blokovi];
+
+    if (prevuceni.tip) {
+      // novi blok iz ponude se ubacuje na izabrano mesto, a sadržaj mu se upisuje posle
+      novi.splice(novoMesto, 0, { id: 'novi-' + Date.now(), tip: prevuceni.tip, sadrzaj: '' });
+    } else {
+      // blok sa stranice se vadi sa starog mesta i ubacuje na novo
+      const blok = novi.splice(prevuceni.indeks, 1)[0];
+      // kada se izvadi blok koji je bio iznad novog mesta, to mesto se pomera za jedan naviše
+      const pomereno = prevuceni.indeks < novoMesto ? novoMesto - 1 : novoMesto;
+      novi.splice(pomereno, 0, blok);
+    }
+
+    setBlokovi(novi);
+    zavrsiPrevlacenje();
+  }
+
+  function zavrsiPrevlacenje() {
+    setPrevuceni(null);
+    setMesto(null);
+  }
 
   function promeniSadrzaj(indeks, sadrzaj) {
     setBlokovi(blokovi.map((blok, i) => (i === indeks ? { ...blok, sadrzaj } : blok)));
@@ -107,23 +155,61 @@ function Uredjivac() {
 
       <div className="grid items-start gap-6 lg:grid-cols-5">
         <div className="flex flex-col gap-6 lg:col-span-2">
+          {/* ponuda ostaje na vrhu prozora (sticky) i kada je lista blokova duga */}
+          <section className="sticky top-3 z-10 rounded-lg border border-slate-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-semibold">Ponuda blokova</h2>
+            <p className="mb-3 text-sm text-slate-500">Prevucite blok na mesto u donjem okviru.</p>
+
+            <div className="flex gap-3">
+              {Object.keys(vrsteBlokova).map((tip) => (
+                <div
+                  key={tip}
+                  draggable
+                  onDragStart={(e) => pocniPrevlacenje(e, { tip })}
+                  onDragEnd={zavrsiPrevlacenje}
+                  className="cursor-grab rounded-md border border-indigo-300 bg-indigo-50 px-4 py-2 font-medium text-indigo-700"
+                >
+                  {vrsteBlokova[tip].naziv}
+                </div>
+              ))}
+            </div>
+          </section>
+
           <section className="rounded-lg border border-slate-200 bg-white p-5">
             <h2 className="text-lg font-semibold">Blokovi stranice</h2>
-            <p className="mb-3 text-sm text-slate-500">Sadržaj bloka se menja u njegovom polju.</p>
+            <p className="mb-3 text-sm text-slate-500">
+              Redosled se menja prevlačenjem bloka za njegovo zaglavlje.
+            </p>
 
-            <div className="min-h-40 rounded-md border-2 border-dashed border-slate-300 p-3">
+            <div
+              onDragOver={(e) => iznad(e, blokovi.length)}
+              onDrop={(e) => spusti(e, blokovi.length)}
+              className="min-h-40 rounded-md border-2 border-dashed border-slate-300 p-3"
+            >
               {blokovi.length === 0 && (
                 <p className="py-10 text-center text-slate-400">
-                  Stranica još nema blokova.
+                  Stranica je prazna. Prevucite ovde prvi blok.
                 </p>
               )}
 
               {blokovi.map((blok, indeks) => (
-                <div key={blok.id} className="mb-3">
+                <div
+                  key={blok.id}
+                  onDragOver={(e) => iznad(e, indeks)}
+                  onDrop={(e) => spusti(e, indeks)}
+                  className={prevuceni && prevuceni.indeks === indeks ? 'opacity-40' : ''}
+                >
+                  <div className={'my-1 h-1 rounded ' + (mesto === indeks ? 'bg-indigo-500' : '')} />
+
                   <div className="rounded-md border border-slate-200 bg-slate-50">
-                    <div className="flex items-center justify-between border-b border-slate-200 px-3 py-2">
+                    <div
+                      draggable
+                      onDragStart={(e) => pocniPrevlacenje(e, { indeks })}
+                      onDragEnd={zavrsiPrevlacenje}
+                      className="flex cursor-move items-center justify-between border-b border-slate-200 px-3 py-2"
+                    >
                       <span className="text-sm font-semibold text-slate-600">
-                        {vrsteBlokova[blok.tip].naziv}
+                        &#8597; {vrsteBlokova[blok.tip].naziv}
                       </span>
                       <Dugme tekst="Obriši" vrsta="opasno" malo klik={() => obrisiBlok(indeks)} />
                     </div>
@@ -140,6 +226,10 @@ function Uredjivac() {
                   </div>
                 </div>
               ))}
+
+              <div
+                className={'my-1 h-1 rounded ' + (mesto === blokovi.length ? 'bg-indigo-500' : '')}
+              />
             </div>
           </section>
         </div>
